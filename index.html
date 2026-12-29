@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>COA Unit 1 Quiz | Prof. Rahul M. Samant</title>
+<meta name="claude:search" content="A computer organisation and architecture quiz with a bank of 50 short-answer questions. Students type answers to 10 random questions, get automatic marks, and see model answers. Styled like a marked answer sheet.">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e9eef5;--paper:#fff;--ink:#172447;--mute:#56627f;--rule:#c5d0e4;--red:#c2243c;--green:#19734a;--amber:#8f5b00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1626;--paper:#192339;--ink:#e6ecfa;--mute:#a5b1cc;--rule:#354363;--red:#ff7d8d;--green:#66d3a0;--amber:#f0bd5c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1626;--paper:#192339;--ink:#e6ecfa;--mute:#a5b1cc;--rule:#354363;--red:#ff7d8d;--green:#66d3a0;--amber:#f0bd5c}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Literata,Georgia,serif}
+main{max-width:44rem;margin:0 auto;padding:1.2rem}
+h1{font-size:1.7rem;margin:.5rem 0}
+p{margin:.3rem 0;color:var(--mute)}
+.sheet{background:var(--paper);border-left:3px double var(--red);padding:.4rem 1.2rem;margin:1rem 0}
+.q{padding:1rem 0;border-bottom:1px solid var(--rule)}
+.q:last-child{border:0}
+textarea{width:100%;box-sizing:border-box;font:inherit;color:var(--ink);background:repeating-linear-gradient(transparent 0 1.6em,var(--rule) 1.6em calc(1.6em + 1px));background-attachment:local;border:0;line-height:calc(1.6em + 1px);resize:vertical;margin-top:.4rem}
+textarea:focus,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button{font:inherit;font-weight:700;background:var(--ink);color:var(--paper);border:0;border-radius:4px;padding:.6rem 1.2rem;cursor:pointer}
+.mark{font-weight:700}.m2{color:var(--green)}.m1{color:var(--amber)}.m0{color:var(--red)}
+#score{font-size:1.4rem;color:var(--red);font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>COA 1 Quiz | Prof. Rahul M. Samant</h1>
+<p>Answer 10 questions in a line or two each. Each carries 2 marks. Model answers appear after you submit.</p>
+<p id="score" role="status"></p>
+<div class="sheet" id="sheet"></div>
+<button id="submit">Submit answers</button>
+<button id="again">Get 10 new questions</button>
+<p id="msg" role="status"></p>
+</main>
+<script>
+// [question, model answer, key points: ";" separates points, "|" separates accepted alternatives]
+const DB=[
+["What is a computer?","An electronic machine that accepts input, processes it using stored instructions, stores data and produces output.","input;process;output;stor|instruction|program"],
+["Name four types of computers by size and capability.","Supercomputer, mainframe, minicomputer (server) and microcomputer.","super;mainframe;mini|server;micro|personal|pc"],
+["What is an embedded computer?","A computer built into a device to perform a dedicated function.","built|inside|part of|within|into;dedicated|specific|particular|single;device|system|appliance|machine"],
+["Name the five functional units of a computer.","Input, output, memory, arithmetic and logic unit, and control unit.","input;output;memory|storage;alu|arithmetic;control|cu"],
+["What is the role of the control unit?","It generates timing and control signals that coordinate all units and instruction execution.","signal|timing;coordinat|control|direct|manag;instruction|unit|operation"],
+["What does the ALU do?","Performs arithmetic and logical operations on data.","arithmetic|add|math;logic|compar;operation|perform|data"],
+["Differentiate primary and secondary memory.","Primary memory is fast, usually volatile and directly accessed by the CPU. Secondary memory is slower, non-volatile and used for permanent storage.","fast|slow;volatile;cpu|direct;permanent|non volatile|long term"],
+["What are the four main structural components of a computer?","CPU, main memory, I/O and system interconnection.","cpu|processor;memory;i o|input;interconnect|bus"],
+["Name the structural components of a CPU.","Control unit, ALU, registers and CPU interconnection.","control|cu;alu|arithmetic;register;interconnect|bus"],
+["What is the function of the program counter (PC)?","Holds the address of the next instruction to be fetched.","address;next;instruction"],
+["What does the instruction register (IR) hold?","The instruction currently being decoded or executed.","instruction;current|being|fetched;execut|decod"],
+["What are MAR and MBR?","MAR holds the memory address to be accessed; MBR (MDR) holds the data read from or written to memory.","mar|address register;address;mbr|mdr|buffer|data register;data|word"],
+["Name the four basic functions of a computer.","Data processing, data storage, data movement and control.","process;stor;movement|transfer|moving;control"],
+["What are the two basic steps of the instruction cycle?","Fetch and execute.","fetch;execut"],
+["What is an interrupt?","A signal that makes the processor suspend the current program and service another event.","signal|request|mechanism|event;suspend|stop|pause|interrupt|halt|break;processor|cpu|program|execution"],
+["Name four classes of interrupts.","Program, timer, I/O and hardware failure.","program|software;timer;i o|input;hardware|fail|power|parity"],
+["What is an interrupt service routine (ISR)?","The program that runs to handle a particular interrupt.","program|routine|code|subroutine;handl|servic|respon;interrupt"],
+["What does the processor save before servicing an interrupt, and why?","The PC and status (PSW) so the interrupted program can resume.","pc|program counter|return address;status|psw|register|context|state;resum|return|continu"],
+["How are multiple interrupts handled?","By disabling interrupts during service (sequential) or by priorities that allow nesting.","disabl;priorit;nest|sequential"],
+["What is the function of an I/O module?","It interfaces peripherals with the processor and memory and controls data transfer.","interface|connect|link|between;peripheral|device;processor|cpu|memory;transfer|exchange|control|data"],
+["What is DMA?","Direct memory access: data moves between I/O and memory without continuous processor involvement.","direct memory|dma;i o|device|peripheral;memory;without|independent|bypass"],
+["Name three ways of performing I/O.","Programmed I/O, interrupt-driven I/O and direct memory access.","programmed|polling;interrupt;dma|direct memory"],
+["What is an interconnection structure?","The set of paths connecting the basic modules: processor, memory and I/O.","path|line|connection|wire|link;connect|communicat|between|link;module|memory|processor|cpu|component"],
+["Name the types of transfers an interconnection structure must support.","Memory to processor, processor to memory, I/O to processor, processor to I/O, and I/O to or from memory.","memory to processor|memory to cpu|read;processor to memory|cpu to memory|write;i o;dma|i o to memory|i o and memory|memory to i o"],
+["What is a bus?","A shared communication pathway connecting two or more devices.","shared|common;path|line|wire|medium;connect|communicat|transfer;device|component|module|unit"],
+["Name the three functional groups of bus lines.","Data lines, address lines and control lines.","data;address;control"],
+["What does the width of the data bus determine?","The number of bits transferred at a time, which affects system performance.","bit;time|once|simultaneous|parallel|transfer;performance|speed"],
+["What does the width of the address bus determine?","The maximum addressable memory capacity.","maximum|capacity|range|size|number|how much;memory|location|address"],
+["Give two examples of control signals.","Any two such as memory read, memory write, I/O read, I/O write, bus request, bus grant, interrupt request, clock, reset.","memory read|memory write|i o read|i o write|read|write;bus request|bus grant|interrupt|clock|reset|ack|write"],
+["Differentiate dedicated and multiplexed buses.","A dedicated bus has separate lines for one function; a multiplexed bus shares lines for address and data at different times.","separate|one function|permanent|fixed;shar|same;time;address"],
+["What is bus arbitration?","The method of deciding which device becomes bus master when several request the bus.","decid|select|choos|grant|resolv;master|control|access|use;device|module|multiple|several|one"],
+["Compare centralized and distributed arbitration.","Centralized uses a single bus controller or arbiter; in distributed, each module has access control logic.","single|one|central;controller|arbiter;each|every|all;logic|module|device"],
+["Differentiate synchronous and asynchronous bus timing.","Synchronous events follow a common clock; asynchronous events depend on previous events through handshaking.","clock;synchron;handshak|previous|preceding|acknowledg"],
+["Why does a single bus limit performance?","More devices increase propagation delay and the bus becomes a bottleneck.","delay|latency|wait|slow;bottleneck|congest|contention|capacity;device|many|shar"],
+["What is a multiple bus hierarchy?","Several buses arranged by speed, such as local, system and expansion buses, so slow devices do not hold up fast ones.","several|multiple|many|more than one;local|system|expansion|high speed|cache;speed|fast|slow|performance"],
+["What is the role of an expansion bus interface?","It buffers data between the system bus and slower I/O devices on the expansion bus.","buffer|bridge|interface|between;system bus|main memory|system;expansion|slow|i o|peripheral"],
+["What is a memory address?","A unique number that identifies a memory location.","unique|number|identif;location|cell|word|byte"],
+["How many locations can k address bits access?","2 to the power k locations.","2 k|2 to the power|2 raised|2 power"],
+["What is byte-addressable memory?","Memory in which every byte has its own address.","byte;address;each|every|own|separate|individual"],
+["Differentiate big-endian and little-endian.","Big-endian stores the most significant byte at the lowest address; little-endian stores the least significant byte there.","most significant|msb;least significant|lsb;low"],
+["Name the two basic memory operations.","Read (load) and write (store).","read|load|fetch;write|store"],
+["Name the registers used in unsigned binary multiplication hardware.","M (multiplicand), Q (multiplier), A (accumulator) and C (carry bit).","multiplicand|m;multiplier|q;accumulator|a;carry|c"],
+["In unsigned shift-and-add multiplication, what happens when Q0 is 1?","M is added to A, then C, A and Q are shifted right.","add;shift;right"],
+["How many bits can the product of two n-bit numbers need, and where is it held?","2n bits, held in the A and Q registers.","2n|2 n|double|twice;a and q|aq|a q|accumulator"],
+["What is the main advantage of Booth’s algorithm?","It reduces additions and subtractions by skipping over runs of 0s or 1s.","fewer|reduc|less|minim|skip;add|subtract|operation|step"],
+["In Booth’s algorithm, what is done when Q0 Q−1 is 10?","A = A − M, followed by an arithmetic right shift.","subtract|a m|minus;shift;right"],
+["In Booth’s algorithm, what is done when Q0 Q−1 is 01?","A = A + M, followed by an arithmetic right shift.","add|a+m|plus;shift;right"],
+["What happens in Booth’s algorithm when Q0 Q−1 is 00 or 11?","No addition or subtraction; only an arithmetic right shift of A, Q and Q−1.","no |only|without|just;shift;right"],
+["What is an arithmetic right shift?","A right shift that keeps the sign bit unchanged.","right;sign|msb|most significant;keep|preserv|retain|unchanged|same|copied|replicat"],
+["Can Booth’s algorithm be used for unsigned numbers?","It is designed for signed 2’s complement numbers. Unsigned numbers need an extra leading 0 on each operand (and an extra cycle).","signed|complement;leading|extra|prefix|append|add;0|zero"]
+];
+const norm=s=>' '+s.toLowerCase().replace(/[’']/g,'').replace(/\+/g,' plus ').replace(/[^a-z0-9]+/g,' ').trim()+' ';
+function has(text,key){
+  const k=norm(key).trim();
+  // Short keys must be whole words; longer ones match word beginnings.
+  return text.includes(' '+k+(k.length<4||key.endsWith(' ')?' ':''));
+}
+function grade(ans,keys){
+  const t=norm(ans),groups=keys.split(';');
+  if(!t.trim())return 0;
+  const f=groups.filter(g=>g.split('|').some(k=>has(t,k))).length/groups.length;
+  return f>=.65?2:f>=.3?1:0;
+}
+const $=id=>document.getElementById(id);
+let set=[],warned=false;
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function start(){
+  const pool=[...DB];
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  set=pool.slice(0,10);warned=false;
+  $('sheet').replaceChildren(...set.map((q,i)=>{
+    const d=el('div','','q'),l=el('label',(i+1)+'. '+q[0]),t=el('textarea','');
+    l.htmlFor=t.id='a'+i;t.rows=2;d.append(l,t);return d;
+  }));
+  $('score').textContent=$('msg').textContent='';$('submit').hidden=false;scrollTo(0,0);
+}
+$('submit').onclick=()=>{
+  const boxes=[...document.querySelectorAll('textarea')];
+  const blank=boxes.filter(b=>!b.value.trim()).length;
+  if(blank&&!warned){warned=true;$('msg').textContent='Unanswered questions: '+blank+'. Select Submit answers again to submit anyway.';return}
+  let total=0;
+  boxes.forEach((b,i)=>{
+    const m=grade(b.value,set[i][2]);total+=m;b.readOnly=true;
+    b.parentNode.append(el('div',['Not matched','Partly correct','Correct'][m]+', '+m+' of 2','mark m'+m),el('p','Model answer: '+set[i][1]));
+  });
+  $('score').textContent='Your score: '+total+' of 20';
+  $('submit').hidden=true;$('msg').textContent='';scrollTo(0,0);
+};
+$('again').onclick=start;
+start();
+</script>
+</body>
+</html>
